@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tareas</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue:       #1A73E8;
+  --blue-light: #E8F0FE;
+  --amber:      #F9AB00;
+  --amber-light:#FEF7E0;
+  --green:      #34A853;
+  --green-light:#E6F4EA;
+  --red:        #D93025;
+  --red-light:  #FCE8E6;
+  --surface:    #FFFFFF;
+  --bg:         #F8F9FA;
+  --divider:    #E0E0E0;
+  --text-1:     #202124;
+  --text-2:     #5F6368;
+  --text-hint:  #9AA0A6;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  background: var(--bg);
+  color: var(--text-1);
+  min-height: 100vh;
+}
+
+/* ── Top bar ── */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--divider);
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 20px;
+  color: var(--text-2);
+  flex-shrink: 0;
+  letter-spacing: 0.1px;
+}
+.logo span { color: var(--blue); }
+
+/* Search-style add bar */
+.add-bar {
+  flex: 1;
+  max-width: 660px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--divider);
+  border-radius: 24px;
+  padding: 0 6px 0 20px;
+  height: 46px;
+  transition: box-shadow 0.2s, border-color 0.2s, background 0.2s;
+}
+.add-bar:focus-within {
+  background: var(--surface);
+  border-color: transparent;
+  box-shadow: 0 1px 6px rgba(32,33,36,0.28);
+}
+.add-bar input[type="text"] {
+  flex: 1;
+  font-family: 'Roboto', sans-serif;
+  font-size: 15px;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--text-1);
+  min-width: 0;
+}
+.add-bar input::placeholder { color: var(--text-hint); }
+.sep {
+  width: 1px; height: 22px;
+  background: var(--divider);
+  margin: 0 10px;
+  flex-shrink: 0;
+}
+.p-wrap {
+  display: flex; align-items: center; gap: 5px;
+  flex-shrink: 0;
+}
+.p-wrap label { font-size: 12px; color: var(--text-2); }
+.add-bar input[type="number"] {
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  width: 40px;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--text-1);
+  text-align: center;
+}
+.add-bar select {
+  font-family: 'Roboto', sans-serif;
+  font-size: 13px;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--text-2);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 2px;
+}
+.btn-add {
+  flex-shrink: 0;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.25px;
+  padding: 8px 18px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  margin-left: 6px;
+  transition: background 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+.btn-add:hover { background: #1765CC; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.btn-add:active { background: #185ABC; }
+
+/* ── Board ── */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+@media (max-width: 768px) {
+  .board { grid-template-columns: 1fr; padding: 12px; }
+  .topbar { padding: 0 12px; gap: 10px; }
+  .logo { font-size: 17px; }
+}
+
+/* ── Column ── */
+.column {
+  background: var(--surface);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+}
+.col-header {
+  display: flex;
+  align-items: center;
+  padding: 18px 20px 14px;
+  gap: 10px;
+}
+.col-title {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  flex: 1;
+}
+.col-todo .col-title  { color: var(--blue); }
+.col-prog .col-title  { color: #8A6200; }
+.col-done .col-title  { color: var(--green); }
+
+.col-count {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+.col-todo .col-count { background: var(--blue-light);  color: var(--blue); }
+.col-prog .col-count { background: var(--amber-light); color: #8A6200; }
+.col-done .col-count { background: var(--green-light); color: #1E7E34; }
+
+.col-rule { height: 1px; margin: 0 20px; }
+.col-todo .col-rule { background: var(--blue-light); }
+.col-prog .col-rule { background: var(--amber-light); }
+.col-done .col-rule { background: var(--green-light); }
+
+.cards {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+/* ── Card ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  padding: 14px 14px 10px;
+  animation: up .18s ease;
+  transition: box-shadow .15s;
+}
+.card:hover { box-shadow: 0 1px 6px rgba(60,64,67,.16); }
+
+@keyframes up {
+  from { opacity:0; transform:translateY(4px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.card-text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-1);
+  flex: 1;
+  word-break: break-word;
+}
+
+/* Priority chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Roboto', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity .15s;
+  white-space: nowrap;
+}
+.chip:hover { opacity: .75; }
+.chip.high { background: var(--red-light);   color: var(--red); }
+.chip.mid  { background: var(--amber-light); color: #8A6200; }
+.chip.low  { background: var(--bg); color: var(--text-2); border: 1px solid var(--divider); }
+
+.chip-edit {
+  font-family: 'Roboto', sans-serif;
+  font-size: 13px;
+  width: 40px;
+  padding: 2px 4px;
+  border: 1.5px solid var(--blue);
+  border-radius: 6px;
+  outline: none;
+  text-align: center;
+  color: var(--text-1);
+  background: var(--surface);
+}
+
+/* Card actions */
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.act {
+  font-family: 'Roboto', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: background .15s;
+  white-space: nowrap;
+}
+.act:hover { background: var(--bg); }
+.act.prog  { color: #8A6200; }
+.act.todo  { color: var(--blue); }
+.act.done  { color: var(--green); }
+.act.prog2 { color: #8A6200; }
+.act.del {
+  margin-left: auto;
+  color: var(--text-hint);
+  padding: 3px 6px;
+  font-size: 17px;
+  line-height: 1;
+  border-radius: 50%;
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+}
+.act.del:hover { background: var(--red-light); color: var(--red); }
+
+.empty {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--text-hint);
+  font-size: 13px;
+  display: none;
+}
+.cards:empty ~ .empty { display: block; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">T<span>a</span>reas</div>
+  <div class="add-bar">
+    <input type="text" id="new-task" placeholder="Agregar tarea…" maxlength="200" autocomplete="off">
+    <div class="sep"></div>
+    <div class="p-wrap">
+      <label for="new-p">P</label>
+      <input type="number" id="new-p" min="1" max="10" value="5" title="Prioridad 1–10">
+    </div>
+    <div class="sep"></div>
+    <select id="new-col" title="Columna">
+      <option value="todo">Por hacer</option>
+      <option value="prog">En progreso</option>
+      <option value="done">Hecho</option>
+    </select>
+    <button class="btn-add" onclick="addTask()">Agregar</button>
+  </div>
+</div>
+
+<div class="board">
+  <div class="column col-todo">
+    <div class="col-header">
+      <span class="col-title">POR HACER</span>
+      <span class="col-count" id="cnt-todo">0</span>
+    </div>
+    <div class="col-rule"></div>
+    <div class="cards" id="col-todo"></div>
+    <div class="empty">Sin tareas</div>
+  </div>
+
+  <div class="column col-prog">
+    <div class="col-header">
+      <span class="col-title">EN PROGRESO</span>
+      <span class="col-count" id="cnt-prog">0</span>
+    </div>
+    <div class="col-rule"></div>
+    <div class="cards" id="col-prog"></div>
+    <div class="empty">Sin tareas</div>
+  </div>
+
+  <div class="column col-done">
+    <div class="col-header">
+      <span class="col-title">HECHO</span>
+      <span class="col-count" id="cnt-done">0</span>
+    </div>
+    <div class="col-rule"></div>
+    <div class="cards" id="col-done"></div>
+    <div class="empty">Sin tareas</div>
+  </div>
+</div>
+
+<script>
+const KEY = 'mi-todo-list';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const save = t => localStorage.setItem(KEY, JSON.stringify(t));
+
+const chipCls   = p => p >= 8 ? 'high' : p >= 4 ? 'mid' : 'low';
+const chipLabel = p => (p >= 8 ? '↑ ' : p >= 4 ? '– ' : '↓ ') + p;
+
+function render() {
+  const tasks = load();
+  ['todo','prog','done'].forEach(col => {
+    const el = document.getElementById('col-' + col);
+    el.innerHTML = '';
+    let list = tasks.filter(t => t.status === col);
+    if (col !== 'done') list = list.slice().sort((a,b) => (b.priority||5)-(a.priority||5));
+    document.getElementById('cnt-' + col).textContent = list.length;
+    list.forEach(t => el.appendChild(makeCard(t)));
+  });
+}
+
+function makeCard(task) {
+  const p = task.priority || 5;
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  // top
+  const top = document.createElement('div');
+  top.className = 'card-top';
+
+  const chip = document.createElement('span');
+  chip.className = 'chip ' + chipCls(p);
+  chip.textContent = chipLabel(p);
+  chip.title = 'Clic para editar prioridad';
+  chip.onclick = () => editP(task.id, chip, p);
+
+  const txt = document.createElement('div');
+  txt.className = 'card-text';
+  txt.textContent = task.text;
+
+  top.appendChild(chip);
+  top.appendChild(txt);
+  card.appendChild(top);
+
+  // actions
+  const acts = document.createElement('div');
+  acts.className = 'card-actions';
+
+  if (task.status !== 'todo') {
+    acts.appendChild(mkBtn(
+      task.status === 'prog' ? '← Por hacer' : '← Progreso',
+      task.status === 'prog' ? 'todo' : 'prog2',
+      () => move(task.id, task.status === 'prog' ? 'todo' : 'prog')
+    ));
+  }
+  if (task.status !== 'done') {
+    acts.appendChild(mkBtn(
+      task.status === 'todo' ? 'En progreso →' : 'Hecho →',
+      task.status === 'todo' ? 'prog' : 'done',
+      () => move(task.id, task.status === 'todo' ? 'prog' : 'done')
+    ));
+  }
+
+  const del = document.createElement('button');
+  del.className = 'act del';
+  del.title = 'Eliminar';
+  del.textContent = '×';
+  del.onclick = () => { save(load().filter(t => t.id !== task.id)); render(); };
+  acts.appendChild(del);
+
+  card.appendChild(acts);
+  return card;
+}
+
+function mkBtn(label, cls, fn) {
+  const b = document.createElement('button');
+  b.className = 'act ' + cls;
+  b.textContent = label;
+  b.onclick = fn;
+  return b;
+}
+
+function editP(id, chip, cur) {
+  const inp = document.createElement('input');
+  inp.type = 'number';
+  inp.className = 'chip-edit';
+  inp.min = 1; inp.max = 10;
+  inp.value = cur;
+  chip.replaceWith(inp);
+  inp.focus(); inp.select();
+  const commit = () => {
+    let v = Math.min(10, Math.max(1, parseInt(inp.value) || cur));
+    const t = load(); const task = t.find(t => t.id === id);
+    if (task) { task.priority = v; save(t); }
+    render();
+  };
+  inp.addEventListener('blur', commit);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+}
+
+function move(id, status) {
+  const t = load(); const task = t.find(t => t.id === id);
+  if (task) { task.status = status; save(t); render(); }
+}
+
+function addTask() {
+  const inp = document.getElementById('new-task');
+  const text = inp.value.trim();
+  if (!text) { inp.focus(); return; }
+  let p = Math.min(10, Math.max(1, parseInt(document.getElementById('new-p').value) || 5));
+  const status = document.getElementById('new-col').value;
+  const tasks = load();
+  tasks.push({ id: Date.now(), text, status, priority: p });
+  save(tasks);
+  inp.value = '';
+  inp.focus();
+  render();
+}
+
+document.getElementById('new-task').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+render();
+</script>
+</body>
+</html>
